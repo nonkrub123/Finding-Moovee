@@ -1,7 +1,22 @@
 [project]
-name = "mooveefastest"
+name = "mooveefaster"
 version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "nonkrub123", email = "tichanon.k@gmail.com" }
+]
 requires-python = ">=3.14"
 dependencies = [
-    "fastapi[standard]>=0.168.3",
+    "fastapi[standard]>=0.168.4",
 ]
+
+[project.scripts]
+mooveefaster = "mooveefaster:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.fastapi]
+entrypoint = "mooveefaster.main:app"
