@@ -1,0 +1,32 @@
+services:
+  fastapi:
+    # image: mooveefaster
+    build:
+      context: mooveefaster
+      dockerfile: Dockerfile
+    ports:
+      - 8000:8000
+      - 6767:6767
+    develop:
+      watch:
+        - action: sync
+          path: ./mooveefaster
+          target: /usr/source/mooveefaster
+          initial_sync: true
+  vite:
+    # image: mooveevite
+    build:
+      context: mooveevite
+      dockerfile: Dockerfile
+    ports:
+      - 5173:5173
+    develop:
+      watch:
+        - action: sync
+          path: ./mooveevite
+          target: /usr/source/mooveevite
+          ignore:
+            - node_modules/
+          initial_sync: true
+        - action: rebuild
+          path: package.json
