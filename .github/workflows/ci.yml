@@ -36,6 +36,33 @@ jobs:
     name: Backend
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Throwaway databases that exist only while this job runs.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18 # keep in sync with compose.yaml
+        env:
+          POSTGRES_USER: moovee
+          POSTGRES_PASSWORD: moovee
+          POSTGRES_DB: moovee
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U moovee -d moovee"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+      redis:
+        image: redis:8 # keep in sync with compose.yaml
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql+psycopg://moovee:moovee@localhost:5432/moovee
+      REDIS_URL: redis://localhost:6379/0
     defaults:
       run:
         working-directory: source/mooveefaster
@@ -46,6 +73,9 @@ jobs:
           working-directory: source/mooveefaster
       - run: uv sync --locked
       - run: uv run ruff check .
+      - run: uv run alembic upgrade head
+      # Fails if models.py changed without a matching migration.
+      - run: uv run alembic check
       - run: uv run pytest
 
   docker:
